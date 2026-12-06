@@ -1,9 +1,11 @@
 name: Dependabot auto-merge
 
-# pull_request_target runs with a write token, so this workflow never checks out
-# or executes code from the PR. It only reads Dependabot's metadata and enables
-# auto-merge. GitHub then merges once all required status checks on master pass.
-on: pull_request_target
+# Reads Dependabot's metadata and enables auto-merge. GitHub then merges once all
+# required status checks on master pass. Uses pull_request, not pull_request_target:
+# GitHub blocks pull_request_target on public repositories by default, and
+# Dependabot-triggered pull_request runs get the write permissions requested below.
+# The workflow never checks out or executes code from the PR.
+on: pull_request
 
 permissions: {}
 
