@@ -2,9 +2,14 @@ name: Dependabot auto-merge
 
 # Reads Dependabot's metadata and enables auto-merge. GitHub then merges once all
 # required status checks on master pass. Uses pull_request, not pull_request_target:
-# GitHub blocks pull_request_target on public repositories by default, and
-# Dependabot-triggered pull_request runs get the write permissions requested below.
+# GitHub blocks pull_request_target on public repositories by default.
 # The workflow never checks out or executes code from the PR.
+#
+# Auto-merge is enabled with a GitHub App token, not GITHUB_TOKEN. GitHub merges
+# as whoever enabled auto-merge, and a merge made with GITHUB_TOKEN starts no
+# workflows, so CI and CodeQL would skip the push to master.
+# Dependabot-triggered runs only see Dependabot secrets: AUTO_MERGE_APP_CLIENT_ID
+# and AUTO_MERGE_APP_PRIVATE_KEY live under Settings > Secrets > Dependabot.
 on: pull_request
 
 permissions: {}
@@ -14,16 +19,27 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'buffcode/ntp-packet-parser'
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
+      pull-requests: read
     steps:
       - name: Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       # Majors stay manual. The cooldown in dependabot.yml still delays every version.
-      - name: Enable auto-merge for minor and patch updates
+      - name: Create GitHub App token
+        id: app-token
         if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.AUTO_MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTO_MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          # Required to merge github-actions updates, which change workflow files
+          permission-workflows: write
+      - name: Enable auto-merge for minor and patch updates
+        if: steps.app-token.outcome == 'success'
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
