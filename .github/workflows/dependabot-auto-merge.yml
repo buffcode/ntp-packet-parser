@@ -1,0 +1,27 @@
+name: Dependabot auto-merge
+
+# pull_request_target runs with a write token, so this workflow never checks out
+# or executes code from the PR. It only reads Dependabot's metadata and enables
+# auto-merge. GitHub then merges once all required status checks on master pass.
+on: pull_request_target
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'buffcode/ntp-packet-parser'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # Majors stay manual. The cooldown in dependabot.yml still delays every version.
+      - name: Enable auto-merge for minor and patch updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-minor' || steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr merge --auto --merge "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
