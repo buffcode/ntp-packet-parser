@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a packet that is parsed incorrectly or another defect
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please report security vulnerabilities privately as described in [SECURITY.md](https://github.com/buffcode/ntp-packet-parser/blob/master/SECURITY.md).
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: A minimal code sample and, if possible, the raw packet as a hex string.
+      render: js
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: ntp-packet-parser version
+      placeholder: "0.7.0"
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      placeholder: "24.15.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: module-system
+    attributes:
+      label: Module system
+      options:
+        - ESM (import)
+        - CommonJS (require)
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Stack traces, NTP server, operating system or anything else that helps.

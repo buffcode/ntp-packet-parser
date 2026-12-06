@@ -71,7 +71,9 @@ npm test
 Development requires npm 12+ (Node.js 22.22.2+, 24.15+ or 26+).
 
 ## Contributing
-Please file a PR against `master`.
+Contributions are welcome. Please read the [contributing guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) before you open an issue or a pull request against `master`.
+
+Please report security vulnerabilities privately as described in the [Security Policy](SECURITY.md).
  
 ## License
 [GNU General Public License Version 3](LICENSE)
