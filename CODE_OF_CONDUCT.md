@@ -59,8 +59,12 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement by contacting the
-maintainer, [buffcode](https://github.com/buffcode), privately.
+reported to the community leaders responsible for enforcement through a private
+report on GitHub:
+[open a private report](https://github.com/buffcode/ntp-packet-parser/security/advisories/new)
+and start its title with `Code of Conduct:`. Such reports are handled as conduct
+reports, not as security advisories, and stay visible only to the maintainers.
+
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
